@@ -1,6 +1,6 @@
 [package]
 name = "cookiejar"
-version = "0.1.3"
+version = "0.1.4"
 edition = "2024"
 description = "Cross-platform Cookie jar."
 license = "MIT OR Apache-2.0"
@@ -17,4 +17,4 @@ path = "source/lib.rs"
 serde = { version = "1.0.230", features = ["derive"] }
 thiserror = "2.0.21"
 time = { version = "0.3.55", features = ["serde", "formatting", "parsing", "macros"] }
-reqkit = "0.1.2"
+reqkit = "0.1.4"
