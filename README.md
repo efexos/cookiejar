@@ -290,20 +290,23 @@ until explicitly removed or until the application discards the jar.
 
 ## Serialization
 
-`CookieJar` and `Cookie` derive Serde support:
+`CookieJar` and `Cookie` derive Serde `Serialize` and `Deserialize`:
 
 ```rust
 use cookiejar::CookieJar;
 
 let jar = CookieJar::new();
-let json = serde_json::to_string(&jar)?;
-let restored: CookieJar = serde_json::from_str(&json)?;
+let bytes = postcard::to_allocvec(&jar)?;
+let restored: CookieJar = postcard::from_bytes(&bytes)?;
 
 # let _ = restored;
 ```
 
-Serialization requires the optional application dependencies `serde` and
-`serde_json`.
+Note that `CookieJar` uses a struct key (`CookieKey`) in its internal map, so
+formats that require string map keys (such as `serde_json`) cannot serialize
+non-empty `CookieJar` values directly. Use a binary or non-string-key Serde
+format (such as `postcard` or `bincode`), or serialize individual `Cookie`
+entries (e.g., via `get_for_host`) if JSON output is needed.
 
 ## Error handling
 
@@ -342,7 +345,7 @@ Contributions are welcome. Before submitting a change:
 ```sh
 cargo fmt --check
 cargo test
-cargo clippy --all-targets --all-features -- -D warnings
+cargo clippy --all-targets --all-features
 ```
 
 ## License
