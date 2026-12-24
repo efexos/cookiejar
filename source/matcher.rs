@@ -1,7 +1,8 @@
 use crate::error::CookieError;
-use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+/// Map key uniquely identifying a cookie by `(name, domain, path)`.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct CookieKey {
     pub name: String,
     pub domain: String,
@@ -52,19 +53,11 @@ pub(crate) fn path_matches(request_path: &str, cookie_path: &str) -> bool {
 }
 
 pub(crate) fn default_path(origin_path: &str) -> String {
-    if !origin_path.starts_with('/') {
+    if !origin_path.starts_with('/') || origin_path == "/" {
         return "/".to_string();
     }
-    if origin_path == "/" {
-        return "/".to_string();
-    }
-    if let Some(idx) = origin_path.rfind('/') {
-        if idx == 0 {
-            "/".to_string()
-        } else {
-            origin_path[..idx].to_string()
-        }
-    } else {
-        "/".to_string()
+    match origin_path.rfind('/') {
+        Some(idx) if idx > 0 => origin_path[..idx].to_string(),
+        _ => "/".to_string(),
     }
 }
